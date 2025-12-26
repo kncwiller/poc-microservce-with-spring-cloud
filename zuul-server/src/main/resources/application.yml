@@ -1,0 +1,47 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: ms-produit
+              uri: lb://ms-produit
+              predicates:
+                - Path=/ms-produit/**
+                #- Method=GET,POST,PUT,DELETE
+              filters:
+                - StripPrefix=1
+              #  - RewritePath=/(?<remaining>.*), /${remaining}
+#          default-filters:
+#            - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+    discovery:
+      locator:
+        enabled: true
+        lower-case-service-id: true
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8080/realms/poc-sso
+        registration:
+          keycloak:
+            client-id: clientapi
+            client-secret: Xpxe7Ey5Mus8yiLk1X3EcIVRJQpJFRHg
+            scope:
+              - openid
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+      resource-server:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/poc-sso
+          jwk-set-uri: http://localhost:8080/realms/poc-sso/protocol/openid-connect/certs
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
